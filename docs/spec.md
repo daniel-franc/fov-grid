@@ -1,6 +1,6 @@
 # Spec: an angular grid over a live rectilinear view, to see what a field of view does
 
-**Status:** Decided
+**Status:** Delivered
 **Level:** M, by "a page with domain logic" · **Last update:** 2026-12-03
 **Base:** `main`, the empty repository
 **PRs:** one PR from `feat/rectilinear-fov-grid`
@@ -14,7 +14,7 @@
 | Id | Behaviour |
 |---|---|
 | FG-IN-01 | Rectilinear view of an equirectangular panorama, rendered per pixel with WebGL2; horizontal FOV on a slider, 10° to 170°, 90° by default |
-| FG-IN-02 | Camera-locked angular grid: lines of constant longitude and latitude in the camera frame, step 5°, 10°, 15° or 30° (10° by default); horizon and centre meridian emphasised; can be hidden |
+| FG-IN-02 | Camera-locked angular grid: lines of constant longitude and latitude in the camera frame, step 5°, 10°, 15° or 30° (10° by default); the two lines through the view centre emphasised; can be hidden |
 | FG-IN-03 | Look around by dragging, with the arrow keys, and change the FOV with the mouse wheel |
 | FG-IN-04 | Readouts: vertical FOV, diagonal FOV, horizontal stretch at the side edge |
 | FG-IN-05 | A default CC0 panorama, and loading a panorama from a local file |
@@ -64,7 +64,7 @@
 |---|---|---|
 | `Projection` interface, `rectilinear`, registry | `src/projection` | The strategy and its implementations |
 | FOV readouts | `src/projection/fov-metrics.ts` | Derived only from a projection |
-| View state, its invariants, the store, camera rotation | `src/view` | What the user is looking at |
+| View state, its invariants, the store, camera rotation, gesture amounts | `src/view` | What the user is looking at |
 | Shader composition, GL program, renderer | `src/render` | Drawing only |
 | Panorama loading and limits | `src/panorama` | The one trust boundary: files from the user |
 | Controls, readouts, look-around, status messages | `src/ui` | DOM only |
@@ -80,7 +80,7 @@ No stored data.
 | FG-AC-01 | Given WebGL2, when the page opens, then the default panorama shows at 90° horizontal FOV, yaw 0, pitch 0, with the grid on at 10° | FG-IN-01, 05 |
 | FG-AC-02 | The FOV slider spans the active projection's limits (rectilinear 10° to 170°); moving it redraws the view and updates the readouts | FG-IN-01 |
 | FG-AC-03 | Rectilinear readouts: vertical `2·atan(tan h / aspect)`, diagonal `2·atan(tan h·√(1 + 1/aspect²))`, edge stretch `sec² h`, with `h` half the horizontal FOV | FG-IN-04 |
-| FG-AC-04 | A grid line at camera longitude θ sits at `u = tan θ / tan h` across the view (u from -1 to 1), within 1 px; the step, the emphasis of horizon and centre meridian, and hiding work | FG-IN-02 |
+| FG-AC-04 | A grid line at camera longitude θ sits at `u = tan θ / tan h` across the view (u from -1 to 1), within 1 px; the step, the emphasis of the two lines through the centre, and hiding work | FG-IN-02 |
 | FG-AC-05 | Dragging across the whole width turns the view by the horizontal FOV; arrow keys on the focused view turn it by a tenth of the FOV; the wheel scales the FOV within its limits; pitch stays within ±90°, yaw wraps | FG-IN-03 |
 | FG-AC-06 | A valid image file replaces the panorama; a file that is not an image, fails to decode or exceeds 50 MB shows an error and keeps the current panorama; an image not close to 2:1 shows a warning | FG-IN-05 |
 | FG-AC-07 | Without WebGL2, a message says the browser cannot draw the view | FG-IN-01 |
@@ -93,20 +93,20 @@ No stored data.
 ## 7. Behaviour at the edges
 
 - Files are the only input from outside. Size is checked before decoding; decoding errors are caught and shown; dimensions are capped before upload to the GPU.
-- Messages use one live region: loading is polite, errors use `role="alert"`.
+- Progress and warnings use a polite `role="status"` region; errors use `role="alert"`.
 - A failed load never replaces the panorama on screen.
 
 ## 8. Test plan
 
 | AC | Test | Layer |
 |---|---|---|
-| FG-AC-01, 02, 05, 07 | `e2e/smoke.spec.ts` | End to end, production build |
+| FG-AC-01, 02, 07 | `e2e/smoke.spec.ts` | End to end, production build |
 | FG-AC-03, 10 | `src/projection/*.test.ts` | Unit |
 | FG-AC-04 | `e2e/grid-parity.spec.ts`: lines found where the formula puts them, by diffing screenshots with and without the grid | End to end |
-| FG-AC-05 | `src/view/*.test.ts` (invariants, rotation) and the smoke test (keys) | Unit, end to end |
-| FG-AC-06, 08 | `src/panorama/panorama-loader.test.ts` and the smoke test (invalid file) | Unit, end to end |
+| FG-AC-05 | `src/view/view-gestures.test.ts` (drag, key and wheel amounts), `src/view/view-state.test.ts` (pitch and yaw limits), and the smoke test (keys turn the view) | Unit, end to end |
+| FG-AC-06, 08 | `src/panorama/panorama-loader.test.ts` (size limit, 2:1 check, fitting) and the smoke tests (invalid file, warning, missing default panorama) | Unit, end to end |
 | FG-AC-09 | Manual: no reliable way to lose a context in the test browser | Manual |
-| FG-AC-10 | Review: `grep -rln "tan(" src --exclude="*.test.ts"` returns only `src/projection/rectilinear.ts` | Review |
+| FG-AC-10 | Review: `grep -rlE "\btan\(" src --exclude="*.test.ts"` returns only `src/projection/rectilinear.ts` | Review |
 | FG-AC-11 | Smoke test: a preset changes the frame ratio and the vertical readout | End to end |
 | FG-AC-12 | The CI run on the PR | CI |
 
