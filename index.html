@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>FOV grid</title>
   </head>
@@ -14,60 +14,68 @@
           tabindex="0"
           aria-label="Panorama view. Drag or use the arrow keys to look around, scroll to change the field of view."
         ></canvas>
-        <label class="file-button" data-panorama-picker>
-          Open panorama…
-          <input type="file" name="panorama" accept="image/*" class="visually-hidden" />
-        </label>
-        <p class="status" data-status="info" role="status" hidden></p>
-        <p class="status status-error" data-status="error" role="alert" hidden></p>
       </div>
 
-      <fieldset class="instrument" data-instrument>
-        <legend class="visually-hidden">View settings</legend>
-
-        <dl class="readouts">
-          <div>
-            <dt>Vertical FOV</dt>
-            <dd data-readout="vertical">–</dd>
-          </div>
-          <div>
-            <dt>Diagonal FOV</dt>
-            <dd data-readout="diagonal">–</dd>
-          </div>
-          <div
-            title="How much wider one degree looks at the left and right edges than at the centre"
-          >
-            <dt>Edge stretch</dt>
-            <dd data-readout="stretch">–</dd>
-          </div>
-        </dl>
-
-        <div class="ring">
-          <label class="ring-caption" for="fov">
-            Horizontal field of view
-            <output for="fov" class="ring-value"></output>
-          </label>
-          <div class="ring-body">
-            <div class="ring-scale" data-ring-scale aria-hidden="true"></div>
-            <input id="fov" class="ring-input" type="range" step="1" />
-          </div>
-        </div>
-
-        <div class="settings">
-          <div class="setting" role="group" aria-label="Grid">
-            <label class="switch"><input type="checkbox" name="grid" /> Grid</label>
-            <div class="detents" data-grid-steps></div>
-          </div>
-          <label class="setting">
-            Frame
-            <select name="frame"></select>
-          </label>
-          <label class="setting">
-            Projection
-            <select name="projection"></select>
+      <!-- Everything drawn over the view; it fades while the view is dragged. -->
+      <div class="hud">
+        <div class="hud-top">
+          <dl class="readouts">
+            <div>
+              <dt>Vertical FOV</dt>
+              <dd data-readout="vertical">–</dd>
+            </div>
+            <div>
+              <dt>Diagonal FOV</dt>
+              <dd data-readout="diagonal">–</dd>
+            </div>
+            <div
+              title="How much wider one degree looks at the left and right edges than at the centre"
+            >
+              <dt>Edge stretch</dt>
+              <dd data-readout="stretch">–</dd>
+            </div>
+          </dl>
+          <label class="file-button" data-panorama-picker>
+            Open panorama…
+            <input type="file" name="panorama" accept="image/*" class="visually-hidden" />
           </label>
         </div>
-      </fieldset>
+
+        <div class="messages">
+          <p class="status" data-status="info" role="status" hidden></p>
+          <p class="status status-error" data-status="error" role="alert" hidden></p>
+        </div>
+
+        <fieldset class="dock" data-instrument>
+          <legend class="visually-hidden">View settings</legend>
+
+          <div class="ring">
+            <label class="ring-caption" for="fov">
+              Horizontal field of view
+              <output for="fov" class="ring-value"></output>
+            </label>
+            <div class="ring-body">
+              <div class="ring-scale" data-ring-scale aria-hidden="true"></div>
+              <input id="fov" class="ring-input" type="range" step="1" />
+            </div>
+          </div>
+
+          <div class="settings">
+            <div class="setting" role="group" aria-label="Grid">
+              <label class="switch"><input type="checkbox" name="grid" /> Grid</label>
+              <div class="detents" data-grid-steps></div>
+            </div>
+            <label class="setting">
+              <span class="setting-name">Frame</span>
+              <select name="frame"></select>
+            </label>
+            <label class="setting">
+              <span class="setting-name">Projection</span>
+              <select name="projection"></select>
+            </label>
+          </div>
+        </fieldset>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,5 +1,4 @@
-import '@fontsource/barlow-semi-condensed/400.css';
-import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource-variable/archivo/standard.css';
 import './styles.css';
 import panoramaUrl from './assets/panorama.jpg';
 import { newestWins } from './panorama/newest-wins';

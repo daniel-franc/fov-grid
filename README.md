@@ -11,6 +11,7 @@ See what a field of view does. fov-grid puts a virtual camera inside a 360° pan
   - the two lines through the centre drawn in red;
   - can be hidden.
 - **Readouts:** vertical FOV, diagonal FOV, and how much the image stretches at the side edge.
+- **Out of the way:** the readouts and controls float over the view, and fade while you drag it.
 - **Frame presets:** window, 16:9, 21:9, 3:2, 4:3, 1:1, 9:16. The horizontal FOV holds, so the readouts show what changes.
 - **Look around:**
   - drag with the mouse or one finger;
@@ -33,7 +34,7 @@ Requirements:
 
 - **Docker, with Compose v2.** Tested with Docker 28.1 and Compose 2.35. Node is not needed on the host.
 - **Free ports:** 5173 for development and 8080 for the production image.
-- **A browser:** a current Chrome, Edge, Firefox or Safari. The page needs WebGL2, CSS container query units and `:has()`.
+- **A browser:** a current Chrome, Edge, Firefox or Safari. The page needs WebGL2, CSS container query units, subgrid and `:has()`.
 
 ```sh
 git clone https://github.com/daniel-franc/fov-grid.git
@@ -191,7 +192,7 @@ The selector, the slider limits, the shader and the readouts follow from the reg
 ## Credits
 
 - **Default panorama:** [Entrance Hall](https://polyhaven.com/a/entrance_hall) by Sergej Majboroda, Poly Haven, CC0.
-- **Typeface:** [Barlow Semi Condensed](https://github.com/jpt/barlow) by The Barlow Project Authors, SIL Open Font License 1.1, self-hosted through Fontsource.
+- **Typeface:** [Archivo](https://github.com/Omnibus-Type/Archivo) by The Archivo Project Authors, SIL Open Font License 1.1, self-hosted through Fontsource.
 
 ## License
 

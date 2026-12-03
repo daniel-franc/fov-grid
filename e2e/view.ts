@@ -8,9 +8,8 @@ export async function openApp(page: Page): Promise<void> {
   await expect(page.getByRole('alert')).toBeHidden();
 }
 
-/** The rendered view alone: overlays and the focus outline are left out of the capture. */
-const VIEW_ONLY =
-  '.status, .file-button { visibility: hidden; } .view { outline: none !important; }';
+/** The rendered view alone: the heads-up display and the focus outline are left out. */
+const VIEW_ONLY = '.hud { visibility: hidden !important; } .view { outline: none !important; }';
 
 export const canvasPixels = async (canvas: Locator): Promise<PNG> =>
   PNG.sync.read(await canvas.screenshot({ style: VIEW_ONLY }));

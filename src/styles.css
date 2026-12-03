@@ -1,50 +1,61 @@
 :root {
-  --graphite: #202326;
-  --graphite-line: #3a3f44;
-  --paper: #e9e6df;
-  --muted: #a3a7ab;
-  --chrome-light: #f3f4f4;
-  --chrome: #d9dbdc;
-  --chrome-shade: #b4b8bb;
-  --engraving: #1b1d1f;
+  --ink: #0d0e10;
+  --paper: #f3f2ee;
+  --muted: rgb(243 242 238 / 0.64);
+  --hairline: rgb(255 255 255 / 0.1);
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-hover: rgb(255 255 255 / 0.13);
+  --panel: rgb(17 18 21 / 0.8);
+  --glass: blur(18px) saturate(1.2);
+  /* The red of the grid's two axes, set in the shader as AXIS_COLOR. */
   --index: #d2302c;
+  --gap: clamp(0.75rem, 2.2vw, 1.25rem);
   --thumb: 22px;
   --ring-height: 2.6rem;
-  /* A red line over the ticks, clear of the numbers below them. */
-  --index-mark: linear-gradient(
-      to right,
-      transparent calc(50% - 1.5px),
-      var(--index) 0 calc(50% + 1.5px),
-      transparent 0
-    )
-    top / 100% 58% no-repeat;
-  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+  /* A needle with a round head: red over the ticks, clear of the numbers below them. */
+  --needle:
+    radial-gradient(circle at 50% 4px, var(--paper) 0 3.5px, transparent 4px) no-repeat,
+    linear-gradient(
+        to right,
+        transparent calc(50% - 1px),
+        var(--index) 0 calc(50% + 1px),
+        transparent 0
+      )
+      top / 100% 58% no-repeat;
+  --focus: 2px solid var(--paper);
+  font-family: 'Archivo Variable', system-ui, sans-serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: #000;
   color: var(--paper);
-  line-height: 1.3;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
 }
 
 .app {
   height: 100dvh;
+  overflow: hidden;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
-/* The stage letterboxes the view when a frame preset fixes its shape. */
+/* The stage fills the window and letterboxes the view when a frame preset fixes its shape. */
 .stage {
-  position: relative;
+  grid-area: 1 / 1 / -1 / -1;
   container-type: size;
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
 
 /* Sized by the stage, never by its backing store: the canvas's own ratio must not reach layout. */
@@ -61,8 +72,14 @@ body {
 }
 
 .view:focus-visible {
-  outline: 2px solid var(--index);
-  outline-offset: -2px;
+  outline: var(--focus);
+  outline-offset: -4px;
+}
+
+/* A fixed frame keeps clear of the dock, in the row above it; the window frame runs beneath it. */
+.stage[data-frame='fixed'] {
+  grid-row: 1;
+  padding: var(--gap);
 }
 
 .stage[data-frame='fixed'] .view {
@@ -71,128 +88,195 @@ body {
   aspect-ratio: var(--frame-ratio);
 }
 
-.status {
-  position: absolute;
-  inset: auto 1rem 1rem;
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: 0.6rem 0.9rem;
-  background: rgb(32 35 38 / 0.88);
-  border-left: 3px solid var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.status-error {
-  border-left-color: var(--index);
-}
-
-.file-button {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--graphite-line);
-  border-radius: 3px;
-  background: rgb(32 35 38 / 0.88);
-  cursor: pointer;
-}
-
-.file-button:hover {
-  border-color: var(--muted);
-}
-
-.file-button:has(input:focus-visible) {
-  outline: 2px solid var(--index);
-  outline-offset: 2px;
-}
-
-.instrument {
-  min-width: 0;
-  margin: 0;
-  padding: 0.8rem 1.25rem;
-  border: 0;
-  border-top: 1px solid var(--graphite-line);
-  background: var(--graphite);
+/*
+ * The heads-up display shares the app's rows: readouts, the file button and messages in the
+ * first, the dock in the second, which takes the dock's height. Every part names its cell, so
+ * the parts of the first row overlap instead of opening a second column.
+ */
+.hud {
+  grid-area: 1 / 1 / -1 / -1;
+  position: relative;
+  z-index: 1;
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: minmax(11rem, 1fr) minmax(18rem, 2.4fr) minmax(13rem, 1fr);
-  gap: 1.5rem;
-  align-items: center;
+  grid-template-rows: subgrid;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
 }
 
-.instrument:disabled {
+/* A soft shade along the top keeps the readouts legible over any panorama. */
+.hud::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 9rem;
+  background: linear-gradient(rgb(0 0 0 / 0.45), transparent);
+}
+
+/* While the view is dragged, the display steps back so the whole picture shows. */
+.app:has(.view:active) .hud {
+  opacity: 0.18;
+}
+
+.readouts,
+.file-button,
+.status,
+.dock {
+  pointer-events: auto;
+}
+
+.dock:disabled,
+.app:has(.dock:disabled) .readouts {
   opacity: 0.45;
+}
+
+.hud-top {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gap);
 }
 
 .readouts {
   margin: 0;
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: auto auto;
+  gap: 0.2rem 1.25rem;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
 }
 
 .readouts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+  align-items: baseline;
 }
 
 .readouts dt {
   color: var(--muted);
-  white-space: nowrap;
+  font-size: 0.8125rem;
 }
 
 .readouts dd {
   margin: 0;
+  text-align: end;
   font-weight: 600;
+  font-stretch: 88%;
   font-variant-numeric: tabular-nums;
 }
 
-/* The FOV ring: satin chrome lit from above, knurled along both edges, engraved in black. */
-.ring {
-  position: relative;
-  padding: 0.45rem 0 0.5rem;
-  border-radius: 3px;
-  color: var(--engraving);
-  background: linear-gradient(var(--chrome-light), var(--chrome) 45%, var(--chrome-shade));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+.file-button {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--panel);
+  backdrop-filter: var(--glass);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.ring::before,
-.ring::after {
+.file-button:hover {
+  background-color: rgb(40 42 46 / 0.82);
+}
+
+.file-button:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.messages {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  width: min(34rem, 100%);
+  margin-bottom: 0.6rem;
+  display: grid;
+}
+
+.status {
+  margin: 0;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--panel);
+  backdrop-filter: var(--glass);
+  display: flex;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.status::before {
   content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 4px;
-  background: repeating-linear-gradient(to right, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 4px);
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--muted);
 }
 
-.ring::before {
-  top: 0;
+.status-error::before {
+  background: var(--index);
 }
 
-.ring::after {
-  bottom: 0;
+.dock {
+  grid-area: 2 / 1;
+  justify-self: center;
+  width: min(58rem, 100%);
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem 1.15rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--panel);
+  backdrop-filter: var(--glass);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* The FOV ring: the value large, beside a fine scale read against a red needle. */
+.ring {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
 }
 
 .ring-caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-inline: calc(var(--thumb) / 2);
-  font-size: 0.85rem;
+  display: grid;
+  max-width: 8.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.2;
 }
 
 .ring-value {
-  font-size: 1.7rem;
-  font-weight: 600;
+  margin-top: 0.2rem;
+  min-width: 4ch;
+  color: var(--paper);
+  font-size: 2.75rem;
+  font-weight: 250;
+  font-stretch: 115%;
   line-height: 1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .ring-body {
   position: relative;
   height: var(--ring-height);
+  border-radius: 6px;
+}
+
+.ring-body:has(.ring-input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 4px;
 }
 
 /* Inset by half a thumb, so a value's tick sits where the thumb's centre stops for it. */
@@ -207,7 +291,7 @@ body {
   width: 100%;
   height: 55%;
   overflow: visible;
-  stroke: var(--engraving);
+  stroke: rgb(243 242 238 / 0.5);
   stroke-width: 1;
 }
 
@@ -216,7 +300,8 @@ body {
   bottom: 0;
   left: calc(var(--at) * 100%);
   translate: -50% 0;
-  font-size: 0.85rem;
+  color: var(--muted);
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -235,18 +320,13 @@ body {
   outline: none;
 }
 
-.ring:has(.ring-input:focus-visible) {
-  outline: 2px solid var(--index);
-  outline-offset: 2px;
-}
-
-/* The index mark. Vendor thumbs need separate rules: one unknown selector drops a whole rule. */
+/* Vendor thumbs need separate rules: one unknown selector drops a whole rule. */
 .ring-input::-webkit-slider-thumb {
   appearance: none;
   width: var(--thumb);
   height: var(--ring-height);
   border: 0;
-  background: var(--index-mark);
+  background: var(--needle);
 }
 
 .ring-input::-moz-range-thumb {
@@ -254,13 +334,16 @@ body {
   height: var(--ring-height);
   border: 0;
   border-radius: 0;
-  background: var(--index-mark);
+  background: var(--needle);
 }
 
 .settings {
-  display: grid;
-  gap: 0.45rem;
-  justify-items: start;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
 }
 
 .setting {
@@ -268,46 +351,98 @@ body {
   align-items: center;
   gap: 0.6rem;
   color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .setting select {
-  font: inherit;
+  appearance: none;
+  padding: 0.3rem 1.75rem 0.3rem 0.65rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
   color: var(--paper);
-  background: var(--graphite);
-  border: 1px solid var(--graphite-line);
-  border-radius: 3px;
-  padding: 0.15rem 0.4rem;
+  background: var(--fill)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f3f2ee' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 0.6rem center / 0.6rem;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.setting select:hover {
+  background-color: var(--fill-hover);
+}
+
+.setting select:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.setting option {
+  color: var(--paper);
+  background: #1b1c1f;
 }
 
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   color: var(--paper);
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
+/* A switch drawn with backgrounds only: inputs have no reliable pseudo-elements. */
 .switch input {
+  appearance: none;
+  width: 2rem;
+  height: 1.15rem;
   margin: 0;
-  accent-color: var(--index);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle closest-side, var(--paper) 85%, transparent 95%) no-repeat 2px 50% /
+      0.85rem 0.85rem,
+    rgb(255 255 255 / 0.18);
+  transition:
+    background-position 150ms ease-out,
+    background-color 150ms ease-out;
+  cursor: pointer;
 }
 
-/* Grid steps as the click stops of an aperture ring. */
+.switch input:checked {
+  background-color: var(--index);
+  background-position: calc(100% - 2px) 50%;
+}
+
+.switch input:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* Grid steps as a segmented control: the chosen step lights up. */
 .detents {
   display: inline-flex;
-  border: 1px solid var(--graphite-line);
-  border-radius: 3px;
-  overflow: hidden;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  background: var(--fill);
 }
 
 .detents label {
   position: relative;
-  padding: 0.1rem 0.55rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
-.detents label + label {
-  border-left: 1px solid var(--graphite-line);
+.detents label:hover {
+  color: var(--paper);
 }
 
 .detents input {
@@ -319,13 +454,13 @@ body {
 }
 
 .detents label:has(input:checked) {
-  background: var(--chrome);
-  color: var(--engraving);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .detents label:has(input:focus-visible) {
-  outline: 2px solid var(--index);
-  outline-offset: -2px;
+  outline: var(--focus);
+  outline-offset: 1px;
 }
 
 .setting:has(input[name='grid']:not(:checked)) .detents {
@@ -341,15 +476,50 @@ body {
   white-space: nowrap;
 }
 
-@media (max-width: 52rem) {
-  .instrument {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem 1rem;
-    padding: 0.6rem 0.8rem;
+@media (prefers-reduced-motion: reduce) {
+  .hud,
+  .switch input,
+  .detents label {
+    transition: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .dock {
+    padding: 0.75rem 0.85rem 0.7rem;
+    border-radius: 16px;
   }
 
   .ring {
-    grid-column: 1 / -1;
-    order: -1;
+    grid-template-columns: 1fr;
+  }
+
+  .ring-caption {
+    max-width: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .ring-value {
+    font-size: 2.1rem;
+  }
+
+  .settings {
+    gap: 0.55rem 1rem;
+  }
+
+  .readouts {
+    font-size: 0.875rem;
+  }
+
+  /* The selects' values name them well enough; the names stay for screen readers. */
+  .setting-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
