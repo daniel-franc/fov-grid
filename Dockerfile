@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
 FROM node:26-alpine AS deps
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 WORKDIR /app
 RUN chown node:node /app
 USER node
