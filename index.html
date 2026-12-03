@@ -14,7 +14,7 @@
           tabindex="0"
           aria-label="Panorama view. Drag or use the arrow keys to look around, scroll to change the field of view."
         ></canvas>
-        <label class="file-button">
+        <label class="file-button" data-panorama-picker>
           Open panorama…
           <input type="file" name="panorama" accept="image/*" class="visually-hidden" />
         </label>
@@ -45,7 +45,7 @@
         <div class="ring">
           <label class="ring-caption" for="fov">
             Horizontal field of view
-            <output for="fov" class="ring-value">90°</output>
+            <output for="fov" class="ring-value"></output>
           </label>
           <div class="ring-body">
             <div class="ring-scale" data-ring-scale aria-hidden="true"></div>

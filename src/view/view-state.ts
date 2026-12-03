@@ -2,7 +2,7 @@ import type { Projection } from '../projection/projection';
 import { projections } from '../projection/projections';
 
 export const GRID_STEPS = [5, 10, 15, 30] as const;
-export type GridStep = (typeof GRID_STEPS)[number];
+type GridStep = (typeof GRID_STEPS)[number];
 
 export interface ViewState {
   readonly projection: Projection;

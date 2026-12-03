@@ -30,11 +30,15 @@ async function decodePanorama(blob: Blob, maxSide: number): Promise<ImageBitmap>
   }
 }
 
+/** Fails, whatever the cause, with a message the page can show as it is. */
 export async function fetchPanorama(url: string, maxSide: number): Promise<ImageBitmap> {
-  const response = await fetch(url);
-  if (!response.ok)
-    throw new Error(`The default panorama did not load (HTTP ${String(response.status)}).`);
-  return decodePanorama(await response.blob(), maxSide);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+    return await decodePanorama(await response.blob(), maxSide);
+  } catch {
+    throw new Error('The default panorama did not load. Open a panorama of your own to continue.');
+  }
 }
 
 /** Checked before decoding: a decoded image takes far more memory than its file. */
@@ -58,6 +62,7 @@ export function panoramaWarning({ width, height }: Size): string | undefined {
     : `This image is ${ratio.toFixed(2)}:1, not 2:1, so it is probably not an equirectangular panorama and the view will look distorted.`;
 }
 
+/** Fails with a message the page can show as it is. */
 export async function loadPanoramaFile(file: File, maxSide: number): Promise<ImageBitmap> {
   const problem = fileSizeProblem(file);
   if (problem) throw new Error(problem);

@@ -1,9 +1,7 @@
 import { projectionById, projections } from '../projection/projections';
 import type { Store } from '../view/store';
-import { GRID_STEPS, type GridStep, type ViewState } from '../view/view-state';
+import { GRID_STEPS, type ViewState } from '../view/view-state';
 import { requireElement } from './dom';
-
-const isGridStep = (value: number): value is GridStep => GRID_STEPS.some((step) => step === value);
 
 /** The grid switch, its step detents and the projection selector. */
 export function bindGridControls(store: Store<ViewState>): void {
@@ -29,8 +27,11 @@ export function bindGridControls(store: Store<ViewState>): void {
     store.update({ gridVisible: visible.checked });
   });
   steps.addEventListener('change', (event) => {
-    const step = event.target instanceof HTMLInputElement ? Number(event.target.value) : NaN;
-    if (isGridStep(step)) store.update({ gridStep: step });
+    const { target } = event;
+    const step = GRID_STEPS.find(
+      (s) => target instanceof HTMLInputElement && String(s) === target.value,
+    );
+    if (step) store.update({ gridStep: step });
   });
   projection.addEventListener('change', () => {
     const chosen = projectionById(projection.value);

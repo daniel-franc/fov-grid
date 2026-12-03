@@ -1,14 +1,7 @@
 import { requireElement } from './dom';
 
-export interface Status {
-  /** Progress and warnings, announced politely. */
-  readonly inform: (message: string) => void;
-  /** Failures, announced at once. */
-  readonly fail: (message: string) => void;
-  readonly clear: () => void;
-}
-
-export function createStatus(): Status {
+/** Progress and warnings go to a polite status region; failures to an alert, announced at once. */
+export function createStatus() {
   const info = requireElement('[data-status="info"]', HTMLElement);
   const error = requireElement('[data-status="error"]', HTMLElement);
   const show = (target: HTMLElement, message: string) => {
@@ -16,15 +9,14 @@ export function createStatus(): Status {
     target.textContent = message;
   };
   return {
-    inform: (message) => {
+    inform: (message: string) => {
       show(info, message);
     },
-    fail: (message) => {
+    fail: (message: string) => {
       show(error, message);
     },
     clear: () => {
-      info.hidden = true;
-      error.hidden = true;
+      for (const element of [info, error]) element.hidden = true;
     },
   };
 }

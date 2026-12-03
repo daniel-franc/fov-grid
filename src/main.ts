@@ -35,10 +35,7 @@ if (renderer) {
   bindReadouts(store);
   bindLookAround(canvas, store);
 
-  const showPanorama = (
-    loading: Promise<ImageBitmap>,
-    describeFailure: (error: unknown) => string,
-  ) => {
+  const showPanorama = (loading: Promise<ImageBitmap>) => {
     status.inform('Loading panorama…');
     loading.then(
       (image) => {
@@ -48,23 +45,18 @@ if (renderer) {
         else status.clear();
       },
       (error: unknown) => {
-        status.fail(describeFailure(error));
+        status.fail(error instanceof Error ? error.message : String(error));
       },
     );
   };
 
-  showPanorama(
-    fetchPanorama(panoramaUrl, renderer.maxPanoramaSide),
-    () => 'The default panorama did not load. Open a panorama of your own to continue.',
-  );
+  showPanorama(fetchPanorama(panoramaUrl, renderer.maxPanoramaSide));
   bindPanoramaPicker((file) => {
-    showPanorama(loadPanoramaFile(file, renderer.maxPanoramaSide), (error) =>
-      error instanceof Error ? error.message : String(error),
-    );
+    showPanorama(loadPanoramaFile(file, renderer.maxPanoramaSide));
   });
 } else {
   requireElement('[data-instrument]', HTMLFieldSetElement).disabled = true;
-  requireElement('.file-button', HTMLElement).hidden = true;
+  requireElement('[data-panorama-picker]', HTMLElement).hidden = true;
   status.fail(
     'This browser cannot draw the view: it has no WebGL2. Try a current Chrome, Firefox or Safari.',
   );
