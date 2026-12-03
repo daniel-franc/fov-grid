@@ -42,6 +42,48 @@ test('arrow keys turn the focused view (FG-AC-05)', async ({ page }) => {
   await changedPixels(canvas, before);
 });
 
+test('one pointer with the main button turns the view; other buttons and fingers do not (FG-AC-05)', async ({
+  page,
+}) => {
+  await openApp(page);
+  const canvas = page.locator('canvas');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('The view has no box.');
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const before = await canvasPixels(canvas);
+
+  // The right button does not drag.
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(x + 200, y);
+  await page.mouse.up({ button: 'right' });
+
+  // Finger A drags 100 px; finger B, down after it, moves before and after A and is ignored.
+  const touch = await page.context().newCDPSession(page);
+  const fingers = async (type: 'touchStart' | 'touchMove' | 'touchEnd', ...xs: number[]) => {
+    await touch.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: xs.map((fingerX, id) => ({ x: fingerX, y, id })),
+    });
+  };
+  await fingers('touchStart', x);
+  await fingers('touchStart', x, x + 300);
+  await fingers('touchMove', x, x + 340);
+  await fingers('touchMove', x + 100, x + 340);
+  await fingers('touchMove', x + 100, x + 380);
+  await fingers('touchEnd');
+  await changedPixels(canvas, before);
+
+  // Dragging 100 px back with the mouse restores the first view exactly, even though another
+  // pointer loses its capture meanwhile (CDP cannot lift one finger alone, so that is dispatched).
+  await page.mouse.move(x + 100, y);
+  await page.mouse.down();
+  await canvas.dispatchEvent('lostpointercapture', { pointerId: 99 });
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+  await expect.poll(async () => (await canvasPixels(canvas)).data.equals(before.data)).toBe(true);
+});
+
 test('a square frame shows equal horizontal and vertical FOV (FG-AC-11)', async ({ page }) => {
   await openApp(page);
 

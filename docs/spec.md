@@ -81,7 +81,7 @@ No stored data.
 | FG-AC-02 | The FOV slider spans the active projection's limits (rectilinear 10° to 170°); moving it redraws the view and updates the readouts | FG-IN-01 |
 | FG-AC-03 | Rectilinear readouts: vertical `2·atan(tan h / aspect)`, diagonal `2·atan(tan h·√(1 + 1/aspect²))`, edge stretch `sec² h`, with `h` half the horizontal FOV | FG-IN-04 |
 | FG-AC-04 | A grid line at camera longitude θ sits at `u = tan θ / tan h` across the view (u from -1 to 1), within 1 px; the step, the emphasis of the two lines through the centre, and hiding work | FG-IN-02 |
-| FG-AC-05 | Dragging across the whole width turns the view by the horizontal FOV; arrow keys on the focused view turn it by a tenth of the FOV; the wheel scales the FOV within its limits; pitch stays within ±90°, yaw wraps | FG-IN-03 |
+| FG-AC-05 | Dragging across the whole width turns the view by the horizontal FOV, with one pointer and the main button (a second finger or another button does nothing); arrow keys on the focused view turn it by a tenth of the FOV; the wheel scales the FOV within its limits; pitch stays within ±90°, yaw wraps | FG-IN-03 |
 | FG-AC-06 | A valid image file replaces the panorama, even while an earlier one is still loading; a file that is not an image, fails to decode or exceeds 50 MB shows an error and keeps the current panorama; an image not close to 2:1 shows a warning | FG-IN-05 |
 | FG-AC-07 | Without WebGL2, or when a shader fails to compile or link, a message says the view cannot be drawn and the controls are disabled | FG-IN-01 |
 | FG-AC-08 | When the default panorama fails to load, an error asks for a file | FG-IN-05 |
@@ -105,7 +105,7 @@ No stored data.
 | FG-AC-01, 02, 07 | `e2e/smoke.spec.ts`, including a shader made to fail | End to end, production build |
 | FG-AC-03, 10 | `src/projection/*.test.ts` | Unit |
 | FG-AC-04 | `e2e/grid-parity.spec.ts`: lines found where the formula puts them, by diffing screenshots with and without the grid | End to end |
-| FG-AC-05 | `src/view/view-gestures.test.ts` (drag, key and wheel amounts), `src/view/view-state.test.ts` (pitch and yaw limits), and the smoke test (keys turn the view) | Unit, end to end |
+| FG-AC-05 | `src/view/view-gestures.test.ts` (drag, key and wheel amounts), `src/view/view-state.test.ts` (pitch and yaw limits), and the smoke tests (keys turn the view; one pointer with the main button drags, another button or a second finger does not) | Unit, end to end |
 | FG-AC-06, 08 | `src/panorama/panorama-loader.test.ts` (size limit, 2:1 check, fitting), `src/panorama/newest-wins.test.ts` (loads that finish out of order) and the smoke tests (invalid file, warning, missing default panorama) | Unit, end to end |
 | FG-AC-09 | Smoke test: `WEBGL_lose_context` drops the context; the alert shows, the controls are disabled, and a file opened afterwards does not hide the alert | End to end |
 | FG-AC-10 | Review: `grep -rlE "\btan\(" src --exclude="*.test.ts"` returns only `src/projection/rectilinear.ts` | Review |
