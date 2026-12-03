@@ -16,6 +16,9 @@ export interface PanoramaRenderer {
 /** 8192 × 4096 with mipmaps takes about 170 MB of GPU memory. */
 const PANORAMA_SIDE_CAP = 8192;
 
+/** Above 2, extra pixels cost GPU time without a visible gain. */
+const MAX_PIXEL_RATIO = 2;
+
 function createPanoramaProgram(gl: WebGL2RenderingContext, projection: Projection) {
   const program = createProgram(gl, vertexSource, fragmentSource(projection));
   const at = (name: string) => gl.getUniformLocation(program, name);
@@ -65,11 +68,21 @@ function rendererFor(
 
   canvas.addEventListener('webglcontextlost', failures.contextLost);
 
+  /** Resizing clears the canvas, so it happens here, in the same frame as the draw. */
+  function fitBackingStore(pixelRatio: number): void {
+    const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  }
+
   function draw(view: ViewState): void {
     if (current?.projection !== view.projection) {
       if (current) gl.deleteProgram(current.program);
       current = createPanoramaProgram(gl, view.projection);
     }
+    const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+    fitBackingStore(pixelRatio);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(current.program);
     gl.uniformMatrix3fv(current.rotation, false, cameraRotation(view.yaw, view.pitch));
@@ -77,7 +90,7 @@ function rendererFor(
     gl.uniform1f(current.aspect, view.aspect);
     gl.uniform1f(current.gridStep, toRadians(view.gridStep));
     gl.uniform1f(current.gridOpacity, view.gridVisible ? 1 : 0);
-    gl.uniform1f(current.pixelRatio, canvas.width / Math.max(canvas.clientWidth, 1));
+    gl.uniform1f(current.pixelRatio, pixelRatio);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

@@ -4,7 +4,6 @@ import './styles.css';
 import panoramaUrl from './assets/panorama.jpg';
 import { newestWins } from './panorama/newest-wins';
 import { fetchPanorama, loadPanoramaFile, panoramaWarning } from './panorama/panorama-loader';
-import { trackCanvasSize } from './render/canvas-size';
 import { createPanoramaRenderer } from './render/panorama-renderer';
 import { requireElement } from './ui/dom';
 import { bindFovRing } from './ui/fov-ring';
@@ -39,9 +38,9 @@ const renderer = createPanoramaRenderer(canvas, {
 
 if (renderer) {
   store.subscribe(renderer.render);
-  trackCanvasSize(canvas, (aspect) => {
-    store.update({ aspect });
-  });
+  new ResizeObserver(() => {
+    store.update({ aspect: Math.max(canvas.clientWidth, 1) / Math.max(canvas.clientHeight, 1) });
+  }).observe(canvas);
   bindFramePresets(requireElement('[data-stage]', HTMLElement));
   bindFovRing(store);
   bindGridControls(store);

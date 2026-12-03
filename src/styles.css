@@ -47,10 +47,11 @@ body {
   overflow: hidden;
 }
 
+/* Sized by the stage, never by its backing store: the canvas's own ratio must not reach layout. */
 .view {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 100cqw;
+  height: 100cqh;
   touch-action: none;
   cursor: grab;
 }

@@ -71,6 +71,7 @@ Create `src/projection/<name>.ts` exporting a `Projection`: its TypeScript `unpr
 - The GLSL copy of each `unproject` is covered by the end-to-end grid parity test, not by unit tests.
 - The end-to-end tests run in Chromium only.
 - After the browser drops the WebGL context, the page asks for a reload instead of recovering.
+- A change of pixel ratio alone, such as moving the window to another screen, takes effect at the next redraw.
 - The default panorama is 4096 × 2048, so it looks soft below about 40°; open a larger one (up to 8192 px wide) for narrow FOVs.
 
 ## Credits
