@@ -14,11 +14,11 @@ See what a field of view does: a virtual camera inside a 360° panorama, with an
 Everything runs in Docker; Node is not needed on the host.
 
 ```sh
-docker compose up dev                          # http://localhost:5173, reloads on save
-docker compose run --rm dev npm run check      # typecheck, lint, knip, unit tests
-docker compose --profile e2e run --rm e2e      # end-to-end tests against the production build
-docker compose --profile prod up --build web   # production image, http://localhost:8080
-docker compose --profile e2e down              # stop the web container the tests started
+docker compose up dev                               # http://localhost:5173, reloads on save
+docker compose run --rm dev npm run check           # typecheck, lint, knip, unit tests
+docker compose --profile e2e run --rm --build e2e   # end-to-end tests against a fresh production build
+docker compose --profile prod up --build web        # production image, http://localhost:8080
+docker compose --profile e2e down                   # stop the web container the tests started
 ```
 
 After a dependency change, rebuild and renew the `node_modules` volume: `docker compose up --build -V dev`.

@@ -129,7 +129,7 @@ To add a projection: create `src/projection/<name>.ts` exporting a `Projection` 
 | 5 | Renderer and shader, default panorama | Browser check |
 | 6 | UI: FOV ring, grid controls, aspect presets, readouts, look-around | Browser check |
 | 7 | Panorama from file | Unit and smoke tests |
-| 8 | End-to-end tests in Docker | `docker compose --profile e2e run --rm e2e` |
+| 8 | End-to-end tests in Docker | `docker compose --profile e2e run --rm --build e2e` |
 | 9 | CI | Green run on the PR |
 | 10 | README | Read against the code |
 
