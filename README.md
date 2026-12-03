@@ -2,6 +2,8 @@
 
 See what a field of view does. fov-grid puts a virtual camera inside a 360° panorama, draws an angular grid over the view, and lets you change the horizontal field of view (FOV) on a slider, so the stretch at the edges and the trade between width and height show on a real scene.
 
+![The view at 100° with the 15° grid: the readouts in the top left, the FOV ring and the settings in the dock at the bottom](docs/screenshot.jpg)
+
 ## Features
 
 - **Live rectilinear view** of an equirectangular panorama, drawn per pixel with WebGL2.
