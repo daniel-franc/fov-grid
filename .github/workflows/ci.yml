@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The production image builds from the check stage: typecheck, lint, knip, unit tests.
+      - name: Checks and production build
+        run: docker compose --profile e2e build web e2e
+
+      - name: End-to-end tests against the production build
+        run: docker compose --profile e2e run --rm e2e

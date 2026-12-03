@@ -1,0 +1,24 @@
+services:
+  dev:
+    build: { context: ., target: dev }
+    ports: ['5173:5173']
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  web:
+    build: { context: ., target: runtime }
+    ports: ['8080:8080']
+    profiles: [prod, e2e]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/']
+      interval: 2s
+      retries: 10
+
+  e2e:
+    build: { context: ., target: e2e }
+    profiles: [e2e]
+    environment:
+      CI: ${CI:-}
+    depends_on:
+      web: { condition: service_healthy }

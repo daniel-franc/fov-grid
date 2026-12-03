@@ -1,0 +1,355 @@
+:root {
+  --graphite: #202326;
+  --graphite-line: #3a3f44;
+  --paper: #e9e6df;
+  --muted: #a3a7ab;
+  --chrome-light: #f3f4f4;
+  --chrome: #d9dbdc;
+  --chrome-shade: #b4b8bb;
+  --engraving: #1b1d1f;
+  --index: #d2302c;
+  --thumb: 22px;
+  --ring-height: 2.6rem;
+  /* A red line over the ticks, clear of the numbers below them. */
+  --index-mark: linear-gradient(
+      to right,
+      transparent calc(50% - 1.5px),
+      var(--index) 0 calc(50% + 1.5px),
+      transparent 0
+    )
+    top / 100% 58% no-repeat;
+  font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #000;
+  color: var(--paper);
+  line-height: 1.3;
+}
+
+.app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* The stage letterboxes the view when a frame preset fixes its shape. */
+.stage {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* Sized by the stage, never by its backing store: the canvas's own ratio must not reach layout. */
+.view {
+  display: block;
+  width: 100cqw;
+  height: 100cqh;
+  touch-action: none;
+  cursor: grab;
+}
+
+.view:active {
+  cursor: grabbing;
+}
+
+.view:focus-visible {
+  outline: 2px solid var(--index);
+  outline-offset: -2px;
+}
+
+.stage[data-frame='fixed'] .view {
+  width: min(100cqw, 100cqh * var(--frame-ratio));
+  height: auto;
+  aspect-ratio: var(--frame-ratio);
+}
+
+.status {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0.6rem 0.9rem;
+  background: rgb(32 35 38 / 0.88);
+  border-left: 3px solid var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.status-error {
+  border-left-color: var(--index);
+}
+
+.file-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--graphite-line);
+  border-radius: 3px;
+  background: rgb(32 35 38 / 0.88);
+  cursor: pointer;
+}
+
+.file-button:hover {
+  border-color: var(--muted);
+}
+
+.file-button:has(input:focus-visible) {
+  outline: 2px solid var(--index);
+  outline-offset: 2px;
+}
+
+.instrument {
+  min-width: 0;
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--graphite-line);
+  background: var(--graphite);
+  display: grid;
+  grid-template-columns: minmax(11rem, 1fr) minmax(18rem, 2.4fr) minmax(13rem, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.instrument:disabled {
+  opacity: 0.45;
+}
+
+.readouts {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.readouts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.readouts dt {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.readouts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The FOV ring: satin chrome lit from above, knurled along both edges, engraved in black. */
+.ring {
+  position: relative;
+  padding: 0.45rem 0 0.5rem;
+  border-radius: 3px;
+  color: var(--engraving);
+  background: linear-gradient(var(--chrome-light), var(--chrome) 45%, var(--chrome-shade));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+
+.ring::before,
+.ring::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 4px;
+  background: repeating-linear-gradient(to right, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 4px);
+}
+
+.ring::before {
+  top: 0;
+}
+
+.ring::after {
+  bottom: 0;
+}
+
+.ring-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-inline: calc(var(--thumb) / 2);
+  font-size: 0.85rem;
+}
+
+.ring-value {
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-body {
+  position: relative;
+  height: var(--ring-height);
+}
+
+/* Inset by half a thumb, so a value's tick sits where the thumb's centre stops for it. */
+.ring-scale {
+  position: absolute;
+  inset: 0 calc(var(--thumb) / 2);
+}
+
+.ring-scale svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 55%;
+  overflow: visible;
+  stroke: var(--engraving);
+  stroke-width: 1;
+}
+
+.ring-scale span {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  translate: -50% 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.ring-input:focus-visible {
+  outline: none;
+}
+
+.ring:has(.ring-input:focus-visible) {
+  outline: 2px solid var(--index);
+  outline-offset: 2px;
+}
+
+/* The index mark. Vendor thumbs need separate rules: one unknown selector drops a whole rule. */
+.ring-input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--ring-height);
+  border: 0;
+  background: var(--index-mark);
+}
+
+.ring-input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--ring-height);
+  border: 0;
+  border-radius: 0;
+  background: var(--index-mark);
+}
+
+.settings {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.setting select {
+  font: inherit;
+  color: var(--paper);
+  background: var(--graphite);
+  border: 1px solid var(--graphite-line);
+  border-radius: 3px;
+  padding: 0.15rem 0.4rem;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--paper);
+}
+
+.switch input {
+  margin: 0;
+  accent-color: var(--index);
+}
+
+/* Grid steps as the click stops of an aperture ring. */
+.detents {
+  display: inline-flex;
+  border: 1px solid var(--graphite-line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.detents label {
+  position: relative;
+  padding: 0.1rem 0.55rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.detents label + label {
+  border-left: 1px solid var(--graphite-line);
+}
+
+.detents input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.detents label:has(input:checked) {
+  background: var(--chrome);
+  color: var(--engraving);
+}
+
+.detents label:has(input:focus-visible) {
+  outline: 2px solid var(--index);
+  outline-offset: -2px;
+}
+
+.setting:has(input[name='grid']:not(:checked)) .detents {
+  opacity: 0.4;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 52rem) {
+  .instrument {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .ring {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
