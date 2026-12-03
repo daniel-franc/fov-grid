@@ -42,7 +42,8 @@ test('grid lines sit where the rectilinear projection puts their angles (FG-AC-0
       `${String(degrees)}°`,
     ).toBe(true);
   }
-  for (const degrees of [-22.5, -7.5, 7.5, 22.5]) {
+  // Free of lines with a 15° step, but not with a 5° or 10° one: proves the step too.
+  for (const degrees of [-22.5, -10, -5, 5, 10, 22.5]) {
     expect(
       gridDrawnNear(withGrid, withoutGrid, columnAt(degrees), row),
       `${String(degrees)}°`,
