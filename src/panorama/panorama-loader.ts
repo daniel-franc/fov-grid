@@ -49,9 +49,8 @@ export function fileSizeProblem({
   name: string;
   size: number;
 }): string | undefined {
-  const megabytes = size / 1024 ** 2;
-  return megabytes > MAX_FILE_MEGABYTES
-    ? `"${name}" is ${megabytes.toFixed(0)} MB; panoramas up to ${String(MAX_FILE_MEGABYTES)} MB are supported.`
+  return size > MAX_FILE_MEGABYTES * 1024 ** 2
+    ? `"${name}" is larger than ${String(MAX_FILE_MEGABYTES)} MB, the largest panorama this page opens.`
     : undefined;
 }
 
@@ -70,7 +69,7 @@ export async function loadPanoramaFile(file: File, maxSide: number): Promise<Ima
     return await decodePanorama(file, maxSide);
   } catch {
     throw new Error(
-      `"${file.name}" could not be read as an image. Choose a JPEG, PNG or WebP panorama.`,
+      `"${file.name}" could not be read as an image. Choose a JPEG, PNG or WebP panorama; a very large one may not fit in memory.`,
     );
   }
 }

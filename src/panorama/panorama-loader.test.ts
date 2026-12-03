@@ -18,7 +18,9 @@ describe('fileSizeProblem', () => {
   });
 
   it('refuses a larger file, naming it', () => {
-    expect(fileSizeProblem({ name: 'hall.jpg', size: 50 * 1024 ** 2 + 1 })).toContain('"hall.jpg"');
+    expect(fileSizeProblem({ name: 'hall.jpg', size: 50 * 1024 ** 2 + 1 })).toBe(
+      '"hall.jpg" is larger than 50 MB, the largest panorama this page opens.',
+    );
   });
 });
 
