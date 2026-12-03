@@ -26,3 +26,10 @@ export async function changedPixels(canvas: Locator, before: PNG): Promise<PNG> 
     .toBe(false);
   return after;
 }
+
+/** A 2:1 panorama of one colour, as a file for the picker. */
+export function flatPanorama(name: string, rgb: readonly [number, number, number]) {
+  const image = new PNG({ width: 64, height: 32 });
+  for (let i = 0; i < image.data.length; i += 4) image.data.set([...rgb, 255], i);
+  return { name, mimeType: 'image/png', buffer: PNG.sync.write(image) };
+}

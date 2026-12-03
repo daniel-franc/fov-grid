@@ -31,18 +31,27 @@ function createPanoramaProgram(gl: WebGL2RenderingContext, projection: Projectio
   };
 }
 
+/** Ways the view stops being drawable. */
+export interface RendererFailures {
+  readonly contextLost: () => void;
+  /** A shader failed to compile or link, with the driver's log in the message. */
+  readonly drawFailed: (message: string) => void;
+}
+
 /** Returns null when the browser has no WebGL2. */
 export function createPanoramaRenderer(
   canvas: HTMLCanvasElement,
-  onContextLost: () => void,
+  failures: RendererFailures,
 ): PanoramaRenderer | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
-  if (!gl) return null;
-  canvas.addEventListener('webglcontextlost', onContextLost);
-  return rendererFor(gl, canvas);
+  return gl && rendererFor(gl, canvas, failures);
 }
 
-function rendererFor(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): PanoramaRenderer {
+function rendererFor(
+  gl: WebGL2RenderingContext,
+  canvas: HTMLCanvasElement,
+  failures: RendererFailures,
+): PanoramaRenderer {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -53,6 +62,8 @@ function rendererFor(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): Pan
   let current: ReturnType<typeof createPanoramaProgram> | undefined;
   let latest: ViewState | undefined;
   let frameRequested = false;
+
+  canvas.addEventListener('webglcontextlost', failures.contextLost);
 
   function draw(view: ViewState): void {
     if (current?.projection !== view.projection) {
@@ -76,7 +87,12 @@ function rendererFor(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement): Pan
     frameRequested = true;
     requestAnimationFrame(() => {
       frameRequested = false;
-      if (latest) draw(latest);
+      if (!latest) return;
+      try {
+        draw(latest);
+      } catch (error) {
+        failures.drawFailed(error instanceof Error ? error.message : String(error));
+      }
     });
   }
 

@@ -83,9 +83,9 @@ No stored data.
 | FG-AC-04 | A grid line at camera longitude θ sits at `u = tan θ / tan h` across the view (u from -1 to 1), within 1 px; the step, the emphasis of the two lines through the centre, and hiding work | FG-IN-02 |
 | FG-AC-05 | Dragging across the whole width turns the view by the horizontal FOV; arrow keys on the focused view turn it by a tenth of the FOV; the wheel scales the FOV within its limits; pitch stays within ±90°, yaw wraps | FG-IN-03 |
 | FG-AC-06 | A valid image file replaces the panorama, even while an earlier one is still loading; a file that is not an image, fails to decode or exceeds 50 MB shows an error and keeps the current panorama; an image not close to 2:1 shows a warning | FG-IN-05 |
-| FG-AC-07 | Without WebGL2, a message says the browser cannot draw the view | FG-IN-01 |
+| FG-AC-07 | Without WebGL2, or when a shader fails to compile or link, a message says the view cannot be drawn and the controls are disabled | FG-IN-01 |
 | FG-AC-08 | When the default panorama fails to load, an error asks for a file | FG-IN-05 |
-| FG-AC-09 | When the WebGL context is lost, a message asks to reload | FG-IN-01 |
+| FG-AC-09 | When the WebGL context is lost, a message asks to reload, the controls are disabled, and no later message replaces it | FG-IN-01 |
 | FG-AC-10 | Projection math lives only in projection files; the selector, the slider limits, the shader and the readouts come from the active projection | FG-IN-06 |
 | FG-AC-11 | Each aspect preset reshapes the frame to that ratio, centred; "window" fills the space; the horizontal FOV holds and the readouts follow | FG-IN-07 |
 | FG-AC-12 | `docker compose` runs the dev server, the checks, the production image and the end-to-end tests; CI runs the same stages | FG-IN-08 |
@@ -96,17 +96,18 @@ No stored data.
 - Progress and warnings use a polite `role="status"` region; errors use `role="alert"`.
 - A failed load never replaces the panorama on screen.
 - Loads can finish out of order: a panorama that arrives after a newer one is on screen is dropped, and only the newest request reports its outcome.
+- When the view cannot be drawn (no WebGL2, a lost context, a shader that fails), the message stays and the controls are disabled.
 
 ## 8. Test plan
 
 | AC | Test | Layer |
 |---|---|---|
-| FG-AC-01, 02, 07 | `e2e/smoke.spec.ts` | End to end, production build |
+| FG-AC-01, 02, 07 | `e2e/smoke.spec.ts`, including a shader made to fail | End to end, production build |
 | FG-AC-03, 10 | `src/projection/*.test.ts` | Unit |
 | FG-AC-04 | `e2e/grid-parity.spec.ts`: lines found where the formula puts them, by diffing screenshots with and without the grid | End to end |
 | FG-AC-05 | `src/view/view-gestures.test.ts` (drag, key and wheel amounts), `src/view/view-state.test.ts` (pitch and yaw limits), and the smoke test (keys turn the view) | Unit, end to end |
 | FG-AC-06, 08 | `src/panorama/panorama-loader.test.ts` (size limit, 2:1 check, fitting), `src/panorama/newest-wins.test.ts` (loads that finish out of order) and the smoke tests (invalid file, warning, missing default panorama) | Unit, end to end |
-| FG-AC-09 | Manual: no reliable way to lose a context in the test browser | Manual |
+| FG-AC-09 | Smoke test: `WEBGL_lose_context` drops the context; the alert shows, the controls are disabled, and a file opened afterwards does not hide the alert | End to end |
 | FG-AC-10 | Review: `grep -rlE "\btan\(" src --exclude="*.test.ts"` returns only `src/projection/rectilinear.ts` | Review |
 | FG-AC-11 | Smoke test: a preset changes the frame ratio and the vertical readout | End to end |
 | FG-AC-12 | The CI run on the PR | CI |

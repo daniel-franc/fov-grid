@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { canvasPixels, changedPixels, openApp } from './view';
+import { canvasPixels, changedPixels, flatPanorama, openApp } from './view';
 
 test('draws the default panorama at 90° with WebGL2 (FG-AC-01)', async ({ page }) => {
   await openApp(page);
@@ -108,5 +108,41 @@ test('without WebGL2 the page says so and disables the controls (FG-AC-07)', asy
   await page.goto('/');
 
   await expect(page.getByRole('alert')).toContainText('no WebGL2');
+  await expect(page.locator('#fov')).toBeDisabled();
+});
+
+test('a lost graphics context asks for a reload, and nothing hides the message (FG-AC-09)', async ({
+  page,
+}) => {
+  await openApp(page);
+
+  await page.evaluate(() => {
+    document
+      .querySelector('canvas')
+      ?.getContext('webgl2')
+      ?.getExtension('WEBGL_lose_context')
+      ?.loseContext();
+  });
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('Reload the page');
+  await expect(page.locator('#fov')).toBeDisabled();
+  await expect(page.locator('[data-panorama-picker]')).toBeHidden();
+  // The picker is hidden; a file set on its input anyway must not replace the message.
+  await page
+    .locator('input[name="panorama"]')
+    .setInputFiles(flatPanorama('grey.png', [128, 128, 128]));
+  await expect(alert).toBeVisible();
+});
+
+test('a shader that fails to compile shows an error (FG-AC-07)', async ({ page }) => {
+  await page.route('**/assets/index-*.js', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll('#version 300 es', '#version 999 es');
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toContainText('The view could not be drawn');
   await expect(page.locator('#fov')).toBeDisabled();
 });

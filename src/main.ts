@@ -21,8 +21,20 @@ const canvas = requireElement('canvas', HTMLCanvasElement);
 const status = createStatus();
 const store = createStore(initialView, constrainView);
 
-const renderer = createPanoramaRenderer(canvas, () => {
-  status.fail('The graphics context was lost. Reload the page to draw the view again.');
+/** The view cannot be drawn: only the message is left. */
+function stop(message: string): void {
+  requireElement('[data-instrument]', HTMLFieldSetElement).disabled = true;
+  requireElement('[data-panorama-picker]', HTMLElement).hidden = true;
+  status.fatal(message);
+}
+
+const renderer = createPanoramaRenderer(canvas, {
+  contextLost: () => {
+    stop('The graphics context was lost. Reload the page to draw the view again.');
+  },
+  drawFailed: (message) => {
+    stop(`The view could not be drawn. ${message}`);
+  },
 });
 
 if (renderer) {
@@ -61,9 +73,7 @@ if (renderer) {
     showPanorama(loadPanoramaFile(file, renderer.maxPanoramaSide));
   });
 } else {
-  requireElement('[data-instrument]', HTMLFieldSetElement).disabled = true;
-  requireElement('[data-panorama-picker]', HTMLElement).hidden = true;
-  status.fail(
+  stop(
     'This browser cannot draw the view: it has no WebGL2. Try a current Chrome, Firefox or Safari.',
   );
 }
