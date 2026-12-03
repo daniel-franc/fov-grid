@@ -23,3 +23,14 @@ RUN npm run build
 FROM nginx/nginx-unprivileged:alpine AS runtime
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
+
+# The tag must match @playwright/test in package.json, or Playwright cannot find its browsers.
+FROM mcr.microsoft.com/playwright:v1.65.2-noble AS e2e
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+WORKDIR /app
+RUN chown pwuser:pwuser /app
+USER pwuser
+COPY --chown=pwuser:pwuser package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --chown=pwuser:pwuser e2e ./e2e
+CMD ["npm", "run", "e2e"]
