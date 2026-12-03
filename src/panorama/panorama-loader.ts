@@ -3,6 +3,11 @@ interface Size {
   readonly height: number;
 }
 
+const MAX_FILE_MEGABYTES = 50;
+/** An equirectangular panorama is twice as wide as it is tall; allow 2% either way. */
+const EQUIRECTANGULAR_RATIO = 2;
+const RATIO_TOLERANCE = 0.02;
+
 /** The largest size of the same shape whose longer side fits within maxSide; never enlarges. */
 export function fitWithin(size: Size, maxSide: number): Size {
   const scale = Math.min(1, maxSide / Math.max(size.width, size.height));
@@ -30,4 +35,37 @@ export async function fetchPanorama(url: string, maxSide: number): Promise<Image
   if (!response.ok)
     throw new Error(`The default panorama did not load (HTTP ${String(response.status)}).`);
   return decodePanorama(await response.blob(), maxSide);
+}
+
+/** Checked before decoding: a decoded image takes far more memory than its file. */
+export function fileSizeProblem({
+  name,
+  size,
+}: {
+  name: string;
+  size: number;
+}): string | undefined {
+  const megabytes = size / 1024 ** 2;
+  return megabytes > MAX_FILE_MEGABYTES
+    ? `"${name}" is ${megabytes.toFixed(0)} MB; panoramas up to ${String(MAX_FILE_MEGABYTES)} MB are supported.`
+    : undefined;
+}
+
+export function panoramaWarning({ width, height }: Size): string | undefined {
+  const ratio = width / height;
+  return Math.abs(ratio / EQUIRECTANGULAR_RATIO - 1) <= RATIO_TOLERANCE
+    ? undefined
+    : `This image is ${ratio.toFixed(2)}:1, not 2:1, so it is probably not an equirectangular panorama and the view will look distorted.`;
+}
+
+export async function loadPanoramaFile(file: File, maxSide: number): Promise<ImageBitmap> {
+  const problem = fileSizeProblem(file);
+  if (problem) throw new Error(problem);
+  try {
+    return await decodePanorama(file, maxSide);
+  } catch {
+    throw new Error(
+      `"${file.name}" could not be read as an image. Choose a JPEG, PNG or WebP panorama.`,
+    );
+  }
 }

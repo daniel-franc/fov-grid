@@ -78,10 +78,31 @@ body {
   padding: 0.6rem 0.9rem;
   background: rgb(32 35 38 / 0.88);
   border-left: 3px solid var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .status-error {
   border-left-color: var(--index);
+}
+
+.file-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--graphite-line);
+  border-radius: 3px;
+  background: rgb(32 35 38 / 0.88);
+  cursor: pointer;
+}
+
+.file-button:hover {
+  border-color: var(--muted);
+}
+
+.file-button:has(input:focus-visible) {
+  outline: 2px solid var(--index);
+  outline-offset: 2px;
 }
 
 .instrument {
