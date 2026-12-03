@@ -38,7 +38,7 @@ The readouts (vertical FOV, diagonal FOV, edge stretch) come from the same `unpr
 | `src/projection` | The `Projection` strategy, the rectilinear projection, the registry, the readouts |
 | `src/view` | The view state and its invariants, the store, the camera rotation, the gesture amounts |
 | `src/render` | Shader composition and the WebGL2 renderer |
-| `src/panorama` | Loading panoramas, with size limits |
+| `src/panorama` | Loading panoramas, with size limits; loads that finish out of order |
 | `src/ui` | DOM bindings: FOV ring, grid controls, frame presets, readouts, look-around, messages |
 | `e2e` | Playwright tests, including the grid parity test |
 

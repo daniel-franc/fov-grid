@@ -2,6 +2,7 @@ import '@fontsource/barlow-semi-condensed/400.css';
 import '@fontsource/barlow-semi-condensed/600.css';
 import './styles.css';
 import panoramaUrl from './assets/panorama.jpg';
+import { newestWins } from './panorama/newest-wins';
 import { fetchPanorama, loadPanoramaFile, panoramaWarning } from './panorama/panorama-loader';
 import { trackCanvasSize } from './render/canvas-size';
 import { createPanoramaRenderer } from './render/panorama-renderer';
@@ -35,19 +36,24 @@ if (renderer) {
   bindReadouts(store);
   bindLookAround(canvas, store);
 
+  const settle = newestWins<ImageBitmap>({
+    show: (image, newest) => {
+      const warning = panoramaWarning(image);
+      renderer.setPanorama(image);
+      if (!newest) return;
+      if (warning) status.inform(warning);
+      else status.clear();
+    },
+    discard: (image) => {
+      image.close();
+    },
+    fail: (error) => {
+      status.fail(error instanceof Error ? error.message : String(error));
+    },
+  });
   const showPanorama = (loading: Promise<ImageBitmap>) => {
     status.inform('Loading panorama…');
-    loading.then(
-      (image) => {
-        const warning = panoramaWarning(image);
-        renderer.setPanorama(image);
-        if (warning) status.inform(warning);
-        else status.clear();
-      },
-      (error: unknown) => {
-        status.fail(error instanceof Error ? error.message : String(error));
-      },
-    );
+    void settle(loading);
   };
 
   showPanorama(fetchPanorama(panoramaUrl, renderer.maxPanoramaSide));
