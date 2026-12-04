@@ -198,4 +198,4 @@ The selector, the slider limits, the shader and the readouts follow from the reg
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved.
+[MIT](LICENSE). Use, change and share the code freely; keep the copyright notice, which points back to this repository.
