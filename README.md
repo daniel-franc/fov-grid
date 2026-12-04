@@ -114,7 +114,7 @@ The Dockerfile stages, in order:
   - the error paths, including a lost WebGL context and a shader that fails to compile.
 - **Grid parity test:** guards the GLSL copy of `unproject`. At 60° and 120°, on a flat grey panorama, every meridian and parallel must be centred within 1 px of where the projection formula puts it.
 - **Every new test is seen failing once,** by breaking the code it covers.
-- **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. It builds the `web` and `e2e` images (which runs the checks), then runs the end-to-end tests.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`, and by hand from the Actions tab. It builds the `web` and `e2e` images (which runs the checks), then runs the end-to-end tests.
 
 ## Deployment
 
